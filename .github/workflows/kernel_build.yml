@@ -103,3 +103,32 @@ jobs:
             artifacts/Image.gz-dtb
             build.log
           retention-days: 7
+
+      - name: Create GitHub Release
+        id: create_release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: PL2-A13-Kernel-v${{ github.run_number }}
+          name: Nokia 6.1 (PL2) Kernel 4.4 & Boot Image #${{ github.run_number }}
+          body: |
+            Built from `${{ github.ref_name }}` (`${{ github.sha }}`) using `prebuilts/boot.img`.
+          files: |
+            artifacts/boot.img
+            artifacts/Image.gz-dtb
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Share Release Link in Job Summary
+        if: success()
+        run: |
+          RELEASE_URL="${{ steps.create_release.outputs.url }}"
+          if [ -z "$RELEASE_URL" ]; then
+            RELEASE_URL="https://github.com/${{ github.repository }}/releases/tag/PL2-A13-Kernel-v${{ github.run_number }}"
+          fi
+          {
+            echo "## Release Published"
+            echo ""
+            echo "- **Release:** [PL2-A13-Kernel-v${{ github.run_number }}](${RELEASE_URL})"
+            echo "- **Artifacts:** \`boot.img\`, \`Image.gz-dtb\`"
+          } >> "$GITHUB_STEP_SUMMARY"
