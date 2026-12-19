@@ -1826,7 +1826,7 @@ static int mdss_mdp_video_display(struct mdss_mdp_ctl *ctl, void *arg)
 			lc2 = mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT);
 			mdelay(5);
 			lc3 = mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT);
-			pr_err("timegen diag: intf=%d tg_en=0x%x lc1=0x%x lc2=0x%x lc3=0x%x vper=0x%x hctl=0x%x intf_sel=0x%x ctl_top=0x%x flush=0x%x intr_st=0x%x intr_en=0x%x\n",
+			pr_err("timegen diag: intf=%d tg_en=0x%x lc1=0x%x lc2=0x%x lc3=0x%x vper=0x%x hctl=0x%x intf_sel=0x%x ctl_top=0x%x flush=0x%x intr_st=0x%x intr_en=0x%x vbp=%u vfp=%u vpw=%u prg=%u\n",
 				ctx->intf_num,
 				mdp_video_read(ctx, MDSS_MDP_REG_INTF_TIMING_ENGINE_EN),
 				lc1, lc2, lc3,
@@ -1836,7 +1836,11 @@ static int mdss_mdp_video_display(struct mdss_mdp_ctl *ctl, void *arg)
 				mdss_mdp_ctl_read(ctl, MDSS_MDP_REG_CTL_TOP),
 				mdss_mdp_ctl_read(ctl, MDSS_MDP_REG_CTL_FLUSH),
 				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_INTR_STATUS),
-				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_INTR_EN));
+				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_INTR_EN),
+				pdata->panel_info.lcdc.v_back_porch,
+				pdata->panel_info.lcdc.v_front_porch,
+				pdata->panel_info.lcdc.v_pulse_width,
+				pdata->panel_info.prg_fet);
 		}
 		WARN(rc == 0, "timeout (%d) enabling timegen on ctl=%d\n",
 				rc, ctl->num);

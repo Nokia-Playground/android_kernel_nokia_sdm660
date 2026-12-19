@@ -3687,8 +3687,19 @@ static void mdss_fb_var_to_panelinfo(struct fb_var_screeninfo *var,
 
 	pinfo->xres = var->xres;
 	pinfo->yres = var->yres;
-	pinfo->lcdc.v_front_porch = var->lower_margin;
-	pinfo->lcdc.v_back_porch = var->upper_margin;
+	/*
+	 * mdss_panelinfo_to_fb_var() shifts programmable fetch lines from
+	 * v_front_porch into v_back_porch; reverse that here so panels with
+	 * prg_fet (e.g. r69338: vfp=4, vbp=3, prg_fet=4) do not end up with
+	 * v_front_porch=0 on FBIOPUT_VSCREENINFO.
+	 */
+	if (pinfo->prg_fet && var->upper_margin >= pinfo->prg_fet) {
+		pinfo->lcdc.v_front_porch = var->lower_margin + pinfo->prg_fet;
+		pinfo->lcdc.v_back_porch = var->upper_margin - pinfo->prg_fet;
+	} else {
+		pinfo->lcdc.v_front_porch = var->lower_margin;
+		pinfo->lcdc.v_back_porch = var->upper_margin;
+	}
 	pinfo->lcdc.v_pulse_width = var->vsync_len;
 	pinfo->lcdc.h_front_porch = var->right_margin;
 	pinfo->lcdc.h_back_porch = var->left_margin;
