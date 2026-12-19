@@ -1818,6 +1818,14 @@ static int mdss_mdp_video_display(struct mdss_mdp_ctl *ctl, void *arg)
 
 		rc = wait_for_completion_timeout(&ctx->vsync_comp,
 				usecs_to_jiffies(VSYNC_TIMEOUT_US));
+		if (rc == 0) {
+			pr_err("timegen diag: intf=%d tg_en=0x%x line_cnt=0x%x intr_status=0x%x intr_en=0x%x\n",
+				ctx->intf_num,
+				mdp_video_read(ctx, MDSS_MDP_REG_INTF_TIMING_ENGINE_EN),
+				mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT),
+				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_INTR_STATUS),
+				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_INTR_EN));
+		}
 		WARN(rc == 0, "timeout (%d) enabling timegen on ctl=%d\n",
 				rc, ctl->num);
 

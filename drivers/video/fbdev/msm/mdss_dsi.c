@@ -2632,6 +2632,10 @@ int mdss_dsi_on(struct mdss_panel_data *pdata)
 	mdss_dsi_clk_ctrl(ctrl_pdata, ctrl_pdata->dsi_clk_handle,
 			  MDSS_DSI_LINK_CLK, MDSS_DSI_CLK_ON);
 	mdss_dsi_sw_reset(ctrl_pdata, true);
+	pr_err("dsi_on diag: ndx=%d ulps=%d ulps_susp=%d dsi_ctrl=0x%x dsi_status=0x%x\n",
+		ctrl_pdata->ndx, ctrl_pdata->ulps, pdata->panel_info.ulps_suspend_enabled,
+		MIPI_INP(ctrl_pdata->ctrl_base + 0x0004),
+		MIPI_INP(ctrl_pdata->ctrl_base + 0x0008));
 
 	/*
 	 * Issue hardware reset line after enabling the DSI clocks and data
