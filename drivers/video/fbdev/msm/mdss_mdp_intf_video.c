@@ -1820,14 +1820,16 @@ static int mdss_mdp_video_display(struct mdss_mdp_ctl *ctl, void *arg)
 				usecs_to_jiffies(VSYNC_TIMEOUT_US));
 		if (rc == 0) {
 			u32 lc1 = mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT);
-			u32 lc2;
+			u32 lc2, lc3;
 
 			mdelay(20);
 			lc2 = mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT);
-			pr_err("timegen diag: intf=%d tg_en=0x%x lc1=0x%x lc2=0x%x vper=0x%x hctl=0x%x intf_sel=0x%x ctl_top=0x%x flush=0x%x intr_st=0x%x intr_en=0x%x\n",
+			mdelay(5);
+			lc3 = mdp_video_read(ctx, MDSS_MDP_REG_INTF_LINE_COUNT);
+			pr_err("timegen diag: intf=%d tg_en=0x%x lc1=0x%x lc2=0x%x lc3=0x%x vper=0x%x hctl=0x%x intf_sel=0x%x ctl_top=0x%x flush=0x%x intr_st=0x%x intr_en=0x%x\n",
 				ctx->intf_num,
 				mdp_video_read(ctx, MDSS_MDP_REG_INTF_TIMING_ENGINE_EN),
-				lc1, lc2,
+				lc1, lc2, lc3,
 				mdp_video_read(ctx, MDSS_MDP_REG_INTF_VSYNC_PERIOD_F0),
 				mdp_video_read(ctx, MDSS_MDP_REG_INTF_HSYNC_CTL),
 				readl_relaxed(ctl->mdata->mdp_base + MDSS_MDP_REG_DISP_INTF_SEL),

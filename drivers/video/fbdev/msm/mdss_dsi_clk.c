@@ -348,6 +348,18 @@ static int dsi_link_clk_start(struct dsi_link_clks *l_clks)
 		goto error_unprepare;
 	}
 
+	{
+		struct mdss_dsi_ctrl_pdata *ctrl = mngr->priv_data;
+
+		if (ctrl && !ctrl->panel_data.panel_info.cont_splash_enabled &&
+		    l_clks->pix_clk_rate > 1) {
+			clk_set_rate(l_clks->clks.pixel_clk,
+				     l_clks->pix_clk_rate - 1);
+			clk_set_rate(l_clks->clks.pixel_clk,
+				     l_clks->pix_clk_rate);
+		}
+	}
+
 	pr_debug("%s: LINK CLOCK IS ON\n", mngr->name);
 	return rc;
 error_unprepare:
