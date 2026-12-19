@@ -59,7 +59,7 @@
 					05 01 00 00 02 00 02 28 00
 					05 01 00 00 79 00 02 10 00
 					];
-		qcom,suspend-ulps-enabled;
+		/*qcom,suspend-ulps-enabled;*/
 		qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
 		qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
 		/*qcom,mdss-dsi-h-sync-pulse = <1>;*/

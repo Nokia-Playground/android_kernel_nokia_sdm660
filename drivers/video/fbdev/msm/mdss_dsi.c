@@ -2895,6 +2895,9 @@ static int mdss_dsi_unblank(struct mdss_panel_data *pdata)
 			panel_update_te_irq(pdata, true);
 	}
 
+	if (pdata->panel_info.type == MIPI_VIDEO_PANEL)
+		mdss_dsi_op_mode_config(pdata->panel_info.mipi.mode, pdata);
+
 	ctrl_pdata->ctrl_state |= CTRL_STATE_PANEL_INIT;
 
 error:
