@@ -3265,7 +3265,7 @@ static bool mdss_dsi_fifo_status(struct mdss_dsi_ctrl_pdata *ctrl)
 
 		//SW4-HL-Display-AvoidConsoleCrashBecauseOfPrntingTooManyErrorMsgs-00*{_20150427
 		if (printk_ratelimit())
-			pr_err("%s: status=%x\n", __func__, status);
+			pr_debug("%s: status=%x\n", __func__, status);
 		//SW4-HL-Display-AvoidConsoleCrashBecauseOfPrntingTooManyErrorMsgs-00*}_20150427
 
 		/*
