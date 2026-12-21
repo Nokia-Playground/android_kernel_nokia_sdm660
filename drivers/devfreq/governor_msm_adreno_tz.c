@@ -389,18 +389,44 @@ static int tz_get_target_freq(struct devfreq *devfreq, unsigned long *freq,
 	/*
 	 * If there is an extended block of busy processing,
 	 * increase frequency.  Otherwise run the normal algorithm.
+	 *
+	 * On 60 Hz UI bursts (10-16 ms sample windows), busy_time rarely
+	 * exceeds CEILING (50 ms), and SDM630 TZ DCVS refuses to step up
+	 * above default_pwrlevel around 50-65% busy (e.g. 370 MHz drags).
+	 * Check the SCM return value and add a fast-ramp fallback when
+	 * GPU busy stays high inside a >= FLOOR sample below max clock.
 	 */
+	val = 0;
 	if (!priv->disable_busy_time_burst &&
 			priv->bin.busy_time > CEILING) {
 		val = -1 * level;
 	} else {
+		int tz_ret;
 
 		scm_data[0] = level;
 		scm_data[1] = priv->bin.total_time;
 		scm_data[2] = priv->bin.busy_time;
 		scm_data[3] = context_count;
-		__secure_tz_update_entry3(scm_data, sizeof(scm_data),
+		tz_ret = __secure_tz_update_entry3(scm_data, sizeof(scm_data),
 					&val, sizeof(val), priv);
+		if (tz_ret)
+			val = 0;
+
+		if (!priv->disable_busy_time_burst &&
+		    level > 0 &&
+		    priv->bin.busy_time > 0 &&
+		    priv->bin.total_time >= FLOOR &&
+		    priv->bin.total_time <= 1000000000LL) {
+			/* >= 80% busy: jump straight to turbo (level 0) */
+			if (priv->bin.busy_time * 5 >=
+			    priv->bin.total_time * 4)
+				val = -level;
+			/* >= 50% busy and TZ held/dropped: ramp up 1 step */
+			else if (val >= 0 &&
+				 priv->bin.busy_time * 2 >=
+				 priv->bin.total_time)
+				val = -1;
+		}
 	}
 	priv->bin.total_time = 0;
 	priv->bin.busy_time = 0;
